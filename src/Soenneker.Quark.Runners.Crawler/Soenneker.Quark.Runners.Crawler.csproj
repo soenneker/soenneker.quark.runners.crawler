@@ -23,12 +23,12 @@
     </PropertyGroup>
 
     <ItemGroup>
-<PackageReference Include="Soenneker.Extensions.LoggerConfiguration" Version="11.0.1514" />
+<PackageReference Include="Soenneker.Extensions.LoggerConfiguration" Version="11.0.1515" />
 <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
-        <PackageReference Include="Soenneker.Managers.Runners" Version="11.0.2850" />
-        <PackageReference Include="Soenneker.Node.Util" Version="11.0.476" />
-        <PackageReference Include="Soenneker.Playwrights.Crawler" Version="11.0.442" />
-        <PackageReference Include="Soenneker.Utils.File.Download" Version="11.0.1931" />
+        <PackageReference Include="Soenneker.Managers.Runners" Version="11.0.2851" />
+        <PackageReference Include="Soenneker.Node.Util" Version="11.0.477" />
+        <PackageReference Include="Soenneker.Playwrights.Crawler" Version="11.0.443" />
+        <PackageReference Include="Soenneker.Utils.File.Download" Version="11.0.1932" />
     </ItemGroup>
     <ItemGroup>
     </ItemGroup>
