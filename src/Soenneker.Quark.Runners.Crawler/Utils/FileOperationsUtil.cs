@@ -213,18 +213,19 @@ public sealed class FileOperationsUtil : IFileOperationsUtil
             builder.AppendLine("<html>");
             builder.AppendLine("  <body>");
 
+            using var writer = new StringWriter();
             foreach (IElement preview in previews)
             {
-                await using var writer = new StringWriter();
+                writer.GetStringBuilder().Clear();
                 preview.ToHtml(writer, formatter);
-                builder.AppendLine(IndentBlock(writer.ToString().Trim(), "    "));
+                AppendIndentedBlock(builder, writer.ToString().AsSpan().Trim());
                 builder.AppendLine();
             }
 
             builder.AppendLine("  </body>");
             builder.AppendLine("</html>");
 
-            await _fileUtil.Write(outputPath, builder.ToString().TrimEnd() + Environment.NewLine, cancellationToken: cancellationToken);
+            await _fileUtil.Write(outputPath, builder.ToString(), cancellationToken: cancellationToken);
             familiesSaved++;
             _logger.LogInformation("Saved {Count} previews to {Path}", previews.Length, outputPath);
         }
@@ -312,9 +313,15 @@ public sealed class FileOperationsUtil : IFileOperationsUtil
         return normalized.Equals("index", StringComparison.OrdinalIgnoreCase) ? "components" : normalized;
     }
 
-    private static string IndentBlock(string content, string indent)
+    private static void AppendIndentedBlock(StringBuilder builder, ReadOnlySpan<char> content)
     {
-        string[] lines = content.Replace("\r\n", "\n").Split('\n');
-        return string.Join(Environment.NewLine, lines.Select(line => indent + line));
+        foreach (Range range in content.Split('\n'))
+        {
+            ReadOnlySpan<char> line = content[range];
+            if (line.EndsWith("\r"))
+                line = line[..^1];
+
+            builder.Append("    ").Append(line).AppendLine();
+        }
     }
 }
