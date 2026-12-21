@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -208,17 +209,17 @@ public sealed class FileOperationsUtil : IFileOperationsUtil
             string familyName = GetFamilyName(crawlDirectory, htmlFile);
             string outputPath = Path.Combine(extractedDirectory, familyName + ".html");
 
-            var builder = new StringBuilder();
+            var builder = new StringBuilder(4096);
             builder.AppendLine("<!DOCTYPE html>");
             builder.AppendLine("<html>");
             builder.AppendLine("  <body>");
 
-            using var writer = new StringWriter();
+            using var writer = new StringWriter(new StringBuilder(2048));
             foreach (IElement preview in previews)
             {
                 writer.GetStringBuilder().Clear();
                 preview.ToHtml(writer, formatter);
-                AppendIndentedBlock(builder, writer.ToString().AsSpan().Trim());
+                AppendPreview(builder, writer.GetStringBuilder());
                 builder.AppendLine();
             }
 
@@ -311,6 +312,27 @@ public sealed class FileOperationsUtil : IFileOperationsUtil
             normalized = normalized[..^"-index".Length];
 
         return normalized.Equals("index", StringComparison.OrdinalIgnoreCase) ? "components" : normalized;
+    }
+
+    private static void AppendPreview(StringBuilder builder, StringBuilder preview)
+    {
+        var chunks = preview.GetChunks();
+        if (chunks.MoveNext() && chunks.Current.Length == preview.Length)
+        {
+            AppendIndentedBlock(builder, chunks.Current.Span.Trim());
+            return;
+        }
+
+        char[] buffer = ArrayPool<char>.Shared.Rent(preview.Length);
+        try
+        {
+            preview.CopyTo(0, buffer, 0, preview.Length);
+            AppendIndentedBlock(builder, buffer.AsSpan(0, preview.Length).Trim());
+        }
+        finally
+        {
+            ArrayPool<char>.Shared.Return(buffer);
+        }
     }
 
     private static void AppendIndentedBlock(StringBuilder builder, ReadOnlySpan<char> content)
