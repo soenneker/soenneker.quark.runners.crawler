@@ -27,7 +27,7 @@
 <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
         <PackageReference Include="Soenneker.Runners.Hosting" Version="11.0.1" />
         <PackageReference Include="Soenneker.Managers.Runners" Version="11.0.2902" />
-        <PackageReference Include="Soenneker.Node.Util" Version="11.0.502" />
+        <PackageReference Include="Soenneker.Node.Util" Version="11.0.504" />
         <PackageReference Include="Soenneker.Playwrights.Crawler" Version="11.0.472" />
         <PackageReference Include="Soenneker.Utils.File.Download" Version="11.0.1966" />
     </ItemGroup>
