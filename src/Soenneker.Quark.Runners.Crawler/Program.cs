@@ -1,5 +1,4 @@
 using System;
-using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
@@ -7,6 +6,7 @@ using Serilog;
 using Soenneker.Enums.DeployEnvironment;
 using Soenneker.Extensions.LoggerConfiguration;
 using Soenneker.Extensions.ValueTask;
+using Soenneker.Runners.Hosting;
 
 namespace Soenneker.Quark.Runners.Crawler;
 
@@ -16,8 +16,6 @@ namespace Soenneker.Quark.Runners.Crawler;
 public sealed class Program
 {
     private static string? _environment;
-
-    private static CancellationTokenSource? _cts;
 
     /// <summary>
     /// Runs the application using the supplied command-line arguments.
@@ -31,26 +29,7 @@ public sealed class Program
         if (string.IsNullOrWhiteSpace(_environment))
             throw new Exception("ASPNETCORE_ENVIRONMENT is not set");
 
-        // Declare CancellationTokenSource in a broader scope
-        _cts = new CancellationTokenSource(); // Use 'using' to ensure proper disposal
-        Console.CancelKeyPress += OnCancelKeyPress;
-
-        try
-        {
-            await CreateHostBuilder(args).RunConsoleAsync(_cts.Token);
-        }
-        catch (Exception e)
-        {
-            Log.Error(e, "Stopped program because of exception");
-            throw;
-        }
-        finally
-        {
-            Console.CancelKeyPress -= OnCancelKeyPress; // Detach the handler
-
-            _cts.Dispose();
-            await Log.CloseAndFlushAsync().NoSync();
-        }
+        await RunnerHost.Run(token => CreateHostBuilder(args).RunConsoleAsync(token));
     }
 
     /// <summary>
@@ -74,11 +53,5 @@ public sealed class Program
             .ConfigureServices((_, services) => { Startup.ConfigureServices(services); });
 
         return host;
-    }
-
-    private static void OnCancelKeyPress(object? sender, ConsoleCancelEventArgs eventArgs)
-    {
-        eventArgs.Cancel = true; // Prevents immediate termination
-        _cts?.Cancel();
     }
 }
